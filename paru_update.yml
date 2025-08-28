@@ -1,0 +1,7 @@
+---
+- name: System Update
+  hosts: localhost
+  tasks:
+    - name: Run Paru Update Check
+      ansible.builtin.command: /usr/bin/paru --noconfirm
+      become: yes

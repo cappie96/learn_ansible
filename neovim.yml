@@ -1,0 +1,31 @@
+---
+- name: Install Neovim
+  hosts: localhost
+  tasks:
+  - name: Clone Neovim Repo
+    ansible.builtin.git:
+        repo: https://github.com/neovim/neovim.git
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/build"
+        single_branch: yes
+        version: v0.11.3
+
+  - name: Install Neovim Deps
+    pacman:
+      name:
+        - base-devel
+        - cmake
+        - ninja
+        - curl
+      state: present
+
+  - name: Make Neovim
+    make:
+      chdir: "{{ lookup('ansible.builtin.env', 'HOME') }}/build"
+      params:
+        CMAKE_BUILD_TYPE: "RelWithDebInfo"
+
+  - name: Build Neovim
+    become: true
+    make:
+      chdir: "{{ lookup('ansible.builtin.env', 'HOME') }}/build"
+      target: install
